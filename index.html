@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#073b14">
+  <title>Slitherlink Arena – Play 12 Puzzles and Compare Solvers</title>
+  <meta name="description" content="Play 12 Slitherlink logic puzzles online. Match cell counts with one closed fence or watch eight backtracking and branch-and-bound strategies solve each board.">
+  <meta property="og:title" content="Slitherlink Arena – Online Loop Puzzles">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Solve 12 Slitherlink puzzles by hand or compare eight search strategies with animated playback and live metrics.">
+  <link rel="stylesheet" href="style.css">
+  <script src="solver.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main class="arena">
+  <header class="header">
+    <div class="brand"><span class="brand-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h8q3 0 3 3v6M17 18H9q-3 0-3-3V9"/><rect x="4" y="4" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/></svg></span><span>Slitherlink<span class="orange">Arena</span></span></div>
+    <nav class="nav" aria-label="Primary modes">
+      <button id="navManual" class="nav-button active">Manual Solve</button>
+      <button id="navAi" class="nav-button">AI Solver</button>
+      <button id="designReport" class="nav-button">Design Report</button>
+    </nav>
+    <div class="head-stats">
+      <span class="pill timer">◷ &nbsp;<span id="timer">00:00</span></span>
+      <span class="pill moves"><span id="moveCount">0</span> moves</span>
+      <div class="pill mini-tools"><button data-action="undo" title="Undo move" aria-label="Undo move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-1" transform="translate(0 -1)"/></svg></button><button data-action="clear" title="Clear board" aria-label="Clear board" class="danger"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6v13q0 2 2 2h8q2 0 2-2V6"/></svg></button></div>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">THE LOGIC LAB</div>
+    <h1>Solve Every Loop</h1>
+    <p class="subtitle"><span id="puzzleInfo">5×5 Slitherlink • Level 1 • ID: SL-01</span> <span>•</span> <strong id="statusText">Manual Solve Active</strong></p>
+    <div class="levels" id="levels" aria-label="Puzzle levels"></div>
+  </section>
+  <section class="main-grid">
+    <aside class="solver-card selected" id="btCard">
+      <div class="card-head"><span class="solver-icon apricot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-1" transform="translate(0 -1)"/></svg></span><span class="badge active">ACTIVE</span></div>
+      <h2>Backtracking</h2><p class="variant-count">(4 Solution Variants)</p>
+      <p class="description" id="btDescription">Try cell patterns and reject impossible fence placements.</p>
+      <div class="variants" id="btVariants" aria-label="Backtracking variants"></div>
+      <section class="algorithm" id="btAlgorithm" hidden>
+        <div class="eyebrow">PSEUDOCODE</div>
+        <h3 aria-live="polite"></h3>
+        <pre aria-label="Full algorithm pseudocode"></pre>
+        <div class="exam-cost"></div>
+      </section>
+      <div class="metrics"><span class="complexity">DFS</span><span id="btNodes">— nodes</span></div>
+      <button class="cta" id="runBt">Watch AI Solve <span>→</span></button>
+
+      <section class="run-result" aria-live="polite" id="btResult" hidden></section>
+    </aside>
+    <div class="play-area">
+      <div class="board-card">
+        <svg id="puzzleSvg" viewBox="0 0 400 400" aria-label="Interactive Slitherlink puzzle board"></svg>
+        <div class="board-legend"><span>0–3 = exact fenced sides</span><span>Blank = any count</span><span><b class="fence"></b> Fence</span></div>
+      </div>
+      <div class="toolbar" role="group" aria-label="Board tools">
+        <button class="tool active" data-tool="draw">✎ Draw</button>
+        <button class="tool" data-tool="x">× X-Mark</button>
+        <button class="tool" data-tool="erase">◇ Erase</button>
+        <i></i><button data-action="undo">Undo</button><button class="danger" data-action="clear">Clear</button>
+        <i></i><button class="next" id="nextLevel">Next →</button>
+      </div>
+      <button type="button" class="cta orange-cta" id="manualSubmit" aria-describedby="boardMessage">Submit</button>
+      <div class="board-message" id="boardMessage" role="status" aria-live="polite" aria-atomic="true">Draw a line between two dots, or right-click an edge to mark it X.</div>
+      <section id="manualResult" class="run-result" aria-live="polite" hidden></section>
+    </div>
+    <aside class="solver-card" id="bnbCard">
+      <div class="card-head"><span class="solver-icon sage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="8" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M7 6l9 2m-10 0 5 9m3 0 4-7"/></svg></span><span class="badge">SELECT</span></div>
+      <h2>Branch &amp; Bound</h2><p class="variant-count">(4 Solution Variants)</p>
+      <p class="description" id="bnbDescription">Optimal B&amp;B with admissible lower bounds for the shortest valid loop.</p>
+      <div class="variants" id="bnbVariants" aria-label="Branch and Bound variants"></div>
+      <section class="algorithm" id="bnbAlgorithm" hidden>
+        <div class="eyebrow">PSEUDOCODE</div>
+        <h3 aria-live="polite"></h3>
+        <pre aria-label="Full algorithm pseudocode"></pre>
+        <div class="exam-cost"></div>
+      </section>
+      <div class="metrics"><span class="complexity">Best-bound</span><span id="bnbNodes">— nodes</span></div>
+      <button class="cta" id="runBnb">Watch AI Solve <span>→</span></button>
+      <div class="speed"><div><label for="speedSlider">AI Speed</label><strong id="speedValue">1.5x</strong></div><input id="speedSlider" type="range" min="0.25" max="3" value="1.5" step="0.25"></div>
+      <section class="run-result" aria-live="polite" id="bnbResult" hidden></section>
+    </aside>
+  </section>
+  <section class="bento">
+    <article class="bento-card sage-panel"><div class="edge-total"><span class="big-number" id="edgesDrawn">0</span><div><b class="badge active">EDGES</b><div id="targetText"></div></div></div><p>The bar counts exact cell matches, including zeros. Orange means too many sides. Finish one closed loop.</p><div class="progress-track"><span id="progressBar"></span></div></article>
+    <article class="bento-card verify-panel"><h2>Ready to Verify?</h2><p>Check your loop &amp; compare algorithm complexity.</p><button class="cta orange-cta" id="submit">Submit &amp; Compare <span>→</span></button></article>
+    <article class="bento-card sage-panel"><div class="big-number">O(V+E) <sup class="orange">★</sup></div><p>Verification on these grids scans dots and edges. Cell clues are bounded by the number of edges.</p><button class="quiet" id="rules">How to play ↗</button></article>
+  </section>
+  <section class="game-intro">
+    <h2>How to play Slitherlink</h2>
+    <p>Draw one nonempty closed fence without branches, crossings or separate loops. Each numbered cell needs exactly that many fenced sides. Zero forbids all four sides. Blank cells are unrestricted. A shared side counts for both cells.</p>
+    <p>Try all 12 puzzles or watch eight search strategies in action. Compare backtracking with branch and bound by loop length, search time and states explored.</p>
+  </section>
+  <footer>SLITHERLINK ARENA &nbsp; · &nbsp; Learn, solve, compare. <span>Built for algorithm exploration.</span></footer>
+</main>
+<dialog id="modal"><div class="modal-head"><span class="eyebrow" id="modalEyebrow">SLITHERLINK ARENA</span><button id="closeModal" title="Close" aria-label="Close dialog">×</button></div><div id="modalContent"></div></dialog>
+</body>
+</html>
